@@ -1,0 +1,8 @@
+# TeX ignores
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+.idea/

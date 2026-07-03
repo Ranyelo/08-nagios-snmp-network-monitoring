@@ -1,0 +1,315 @@
+\documentclass[12pt,a4paper]{article} % Fuente a 12pt para estándar académico
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage{csquotes} % Paquete para comillas profesionales
+\usepackage{setspace} % Paquete para interlineado
+\onehalfspacing % Interlineado 1.5 para mayor legibilidad y extensión natural
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{grffile}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc}
+
+% Colores corporativos
+\definecolor{primary}{RGB}{0, 76, 153}
+\definecolor{secondary}{RGB}{0, 102, 204}
+\definecolor{accent}{RGB}{204, 51, 0}
+\definecolor{lightgray}{gray}{0.9}
+
+% Estilos de títulos
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primary}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{secondary}}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{primary}}
+  {\thesubsubsection}{1em}{}
+
+% Encabezado y Pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{gray}{\small Informe de Monitoreo de Red}}
+\fancyhead[R]{\textcolor{gray}{\small Comercial UTP S.A.S}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+% Portada
+\title{
+    \vspace*{2cm}
+    \Large \textbf{Fundación Politécnico Minuto de Dios}\\[1.5cm]
+    \rule{\textwidth}{1pt}\\[1cm]
+    \Huge \textbf{\textcolor{primary}{ESQUEMAS DE MONITOREO DE UNA RED DE DATOS}} \\[0.5cm]
+    \Large \textbf{Diagnóstico, Implementación y Gobernanza} \\
+    \rule{\textwidth}{1pt}\\[1.5cm]
+    \large \textbf{Materia:} Gestión de redes y comunicación de datos
+    \vspace*{1.5cm}
+}
+\author{
+    \textbf{Estudiante:} Miguel Angel Peralta Cano\\[0.4cm]
+    \textbf{Docente:} Cristian Alejandro Cortes Angulo\\[0.4cm]
+    \textbf{Caso de Estudio:} Comercial UTP S.A.S
+}
+\date{\vspace*{1.5cm} \today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+En este informe presento un análisis extenso y detallado sobre mi propuesta de implementación de un sistema de gestión de red (NMS), basado en Nagios y el protocolo SNMP, para la empresa Comercial UTP S.A.S. La necesidad de este monitoreo surgió a partir de una severa crisis operativa: la red interna colapsó casi de inmediato tras incorporar 30 nuevos puestos de trabajo para atender la campaña financiera del Banco Internacional Panamericano. A lo largo del documento, exploro con profundidad técnica la arquitectura subyacente que diseñé para solucionar este problema, justificando la selección de protocolos, las herramientas de software y los parámetros de medición. Además, propongo estrategias de automatización CRM con SLAs estrictos, analítica predictiva con Inteligencia Artificial, y una rigurosa justificación financiera enfocada en el Retorno de Inversión (ROI). Este ecosistema tecnológico se complementa con un sólido marco de gobernanza operativa y evaluación de riesgos basada en normativas internacionales (IETF, ISO 31000 y DAMA-DMBOK), demostrando cómo la telemetría proactiva es fundamental para garantizar la continuidad del negocio y el éxito de una red corporativa moderna.
+\end{abstract}
+\newpage
+
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\section{Introducción y Contexto del Problema Operativo}
+Comercial UTP S.A.S es un centro de atención telefónica (call center) que históricamente mantenía operaciones locales a pequeña y mediana escala. Operando bajo un modelo de tercerización de procesos de negocio (BPO - Business Process Outsourcing), la empresa basaba su rentabilidad en campañas locales que no exigían un estrés significativo sobre su red troncal. Sin embargo, su infraestructura fue puesta a prueba de manera repentina cuando lograron ganar la licitación para una importante campaña de ventas de productos financieros respaldada por el Banco Internacional Panamericano. Este nuevo contrato exigió un drástico salto en su capacidad logística, obligando a la empresa a habilitar dos turnos laborales extendidos (de 7:00 a.m. a 9:00 p.m.) y a desplegar de inmediato 30 nuevos puestos de trabajo, equipados con ordenadores de escritorio y terminales telefónicos VoIP (Voice over IP).
+
+Lo que en el papel parecía ser una expansión comercial exitosa y el paso de la compañía hacia un entorno corporativo más grande, rápidamente se convirtió en un problema técnico grave durante la primera semana de pruebas en vivo. Las comunicaciones de Voz sobre IP, que representan el canal directo y principal para cerrar ventas telefónicas con los clientes del banco, empezaron a sufrir interrupciones constantes. Las métricas operativas del call center disminuyeron considerablemente. Las llamadas se escuchaban entrecortadas debido al elevado \enquote{jitter} (la variación o fluctuación en el tiempo de llegada de los paquetes al receptor) y a una alta latencia constante, lo cual culminaba frecuentemente en la caída de la comunicación en momentos importantes. A la par, el acceso a las bases de datos en la intranet y los sistemas de gestión de relaciones con los clientes (CRM) respondían con lentitud, bloqueando las pantallas de los asesores por varios segundos.
+
+Al analizar la situación como administrador de red y responsable técnico, identifiqué que el problema raíz radicaba en una falta de planeación de capacidad (\enquote{Capacity Planning}). La empresa conectó 60 nuevos dispositivos asumiendo que los switches de la capa de acceso y los routers de borde tendrían la capacidad de procesar este tráfico de forma eficiente sin requerir una configuración de enrutamiento específica. La red estaba operando sin visibilidad. La gerencia de TI no tenía forma de saber qué enlace estaba saturado, si la pérdida de paquetes era resultado de fluctuaciones del proveedor de servicios de internet (ISP) o si simplemente había un cuello de botella en los puertos de la red local.
+
+Para resolver esta profunda deficiencia estructural, propuse e implementé desde cero un Sistema de Gestión de Red apoyado en dos tecnologías de estándar industrial: el software central \textbf{NAGIOS} y el protocolo de telemetría \textbf{SNMP}.
+
+\subsection{Justificación Financiera y Análisis de Costo-Beneficio (ROI)}
+Toda decisión tecnológica en una empresa del nivel y proyección de Comercial UTP S.A.S. debe estar respaldada por su viabilidad financiera. Ante la urgencia de visualizar el estado de la red, la junta directiva inicialmente contempló la adquisición de plataformas de monitoreo de red (NMS) comerciales reconocidas en el mercado, tales como SolarWinds Network Performance Monitor, PRTG Network Monitor o ManageEngine OpManager.
+
+Si bien estas soluciones de software comercial ofrecen despliegues visuales amigables y soporte de fábrica, su modelo de negocio resultaba poco viable para la escalabilidad de la empresa. Estas plataformas licencian su uso basado en el volumen de dispositivos o por cantidad de nodos monitorizados, lo que implicaba un alto gasto de capital inicial (CAPEX) y la obligación de asumir costosas renovaciones de soporte anual. En un momento donde la empresa acababa de invertir su capital en los 30 nuevos terminales de trabajo y en contrataciones de personal, asumir un gasto elevado en licenciamiento de software no estaba presupuestado.
+
+Al optar estratégicamente por el ecosistema de \textbf{Nagios Core} (una plataforma Open Source) desplegado sobre distribuciones Linux empresariales gratuitas, logré suprimir el costo de adquisición de licencias. Esta decisión mejoró de forma inmediata el Retorno de Inversión (ROI) del proyecto para el Banco Panamericano. Los fondos operativos que originalmente hubiesen sido destinados al licenciamiento, fueron redirigidos hacia la optimización de los equipos de los asesores y al pago de incentivos por rendimiento. De este modo, demostré a la alta gerencia que era posible implementar un sistema de monitoreo robusto que protege la continuidad del negocio sin afectar los márgenes de gastos operativos (OPEX).
+
+\section{Arquitectura Lógica y Topológica del Sistema}
+Al enfrentarme al desafío de analizar el tráfico de red de Comercial UTP, necesitaba una plataforma sólida que me permitiera recolectar datos de múltiples puertos en tiempo real sin generar congestión adicional en los enlaces que pretendíamos estabilizar. Por ello, diseñé la arquitectura bajo el modelo de Gestor y Agente, un estándar que permite centralizar todo el control operativo de manera eficiente.
+
+A continuación, presento el diagrama de la topología lógica diseñada para aislar el tráfico de red y priorizar las llamadas telefónicas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm and 2cm,
+    router/.style={cylinder, draw=primary, thick, fill=lightgray, minimum height=1.5cm, minimum width=1cm, shape border rotate=90, align=center},
+    switch/.style={rectangle, draw=secondary, thick, fill=gray!20, minimum width=2.5cm, minimum height=1cm, align=center},
+    server/.style={rectangle, draw=accent, thick, fill=red!10, minimum width=2cm, minimum height=1.5cm, align=center},
+    pc/.style={rectangle, draw=black, thick, fill=white, minimum width=1.5cm, minimum height=1cm, align=center},
+    cloud/.style={ellipse, draw=gray, thick, fill=gray!10, minimum width=3cm, minimum height=1.5cm, align=center},
+    line/.style={draw, thick, -latex}
+]
+% Nodes
+\node[cloud] (internet) {Internet / AWS\\(Cloud DR)};
+\node[router, below=of internet] (core) {Router\\Core};
+\node[server, right=of core] (nagios) {Servidor\\Nagios\\(NOC)};
+\node[switch, below left=of core] (sw1) {Switch Piso 1\\(VLAN Datos)};
+\node[switch, below right=of core] (sw2) {Switch Piso 2\\(VLAN VoIP)};
+\node[pc, below=of sw1] (pc1) {PCs Asesores};
+\node[pc, below=of sw2] (phone) {Teléfonos IP};
+
+% Lines
+\path[line] (core) -- (internet);
+\path[line] (nagios) -- (core) node[midway, above] {\small SNMPv3};
+\path[line] (core) -- (sw1);
+\path[line] (core) -- (sw2) node[midway, right] {\small QoS Priority (DSCP EF)};
+\path[line] (sw1) -- (pc1);
+\path[line] (sw2) -- (phone);
+\end{tikzpicture}
+\caption{Topología Lógica de la Red con Separación de VLANs e Implementación de QoS.}
+\end{figure}
+
+\subsection{El Gestor Central: NAGIOS Core y Persistencia de Datos}
+Decidí instalar \textbf{Nagios Core} en un servidor físico dedicado corriendo un sistema operativo Linux de entorno empresarial. Elegí Nagios no solo por su rentabilidad evidenciada en el modelo ROI, sino por su extensa modularidad y su capacidad de ejecutar comprobaciones tanto de forma activa como pasiva.
+
+El servidor central de Nagios opera como el núcleo del Centro de Operaciones de Red (NOC). Su motor principal procesa el estado de las alertas gestionando dependencias lógicas en la red. Por ejemplo, si el Router Core de la topología pierde energía, Nagios tiene la capacidad de comprender la jerarquía de la red y suprimir las alarmas de los cientos de teléfonos IP que dependen de ese router. En lugar de generar 200 correos electrónicos individuales de \enquote{Dispositivo Inaccesible}, envía una única notificación indicando \enquote{Falla en Enlace Principal}, reduciendo la sobrecarga de notificaciones para los ingenieros de soporte.
+
+Para evitar la dependencia exclusiva de archivos de texto locales que usa Nagios por defecto, integré el módulo \textbf{NDOUtils}. Esta herramienta toma la información de monitoreo generada y la exporta hacia un motor de bases de datos relacionales empresariales como \textbf{MySQL}. Esta persistencia permite almacenar un historial completo de eventos para futuras auditorías y reportes.
+
+\subsection{El Estándar de Comunicación: Implementación de SNMPv3}
+Construir el servidor gestor es la primera etapa. El funcionamiento correcto del monitoreo depende de la comunicación constante con los diversos equipos de red. Para garantizar una interoperabilidad general sin la necesidad de instalar software adicional en cada dispositivo, adopté el Protocolo Simple de Gestión de Red (SNMP), respaldado por la \textbf{IETF}.
+
+La industria, en muchas ocasiones, suele configurar los equipos de red usando versiones antiguas del protocolo, específicamente \textbf{SNMPv1} (definido en el RFC 1157 de 1990) o SNMPv2c. En mi arquitectura, evité por completo estas versiones. El motivo radica en una deficiencia de seguridad importante: ambas versiones transmiten la información de la infraestructura y las \enquote{cadenas de comunidad} (contraseñas) en formato de texto claro. Un usuario malintencionado que intercepte el tráfico de red podría leer estas credenciales, acceder a la configuración del router principal y comprometer la red del call center.
+
+Para mitigar este riesgo de seguridad, estructuré la comunicación bajo el estándar de \textbf{SNMPv3}, documentado en los RFC 3411 y RFC 3418. Esta actualización del protocolo elimina el uso de cadenas de comunidad en texto claro, implementando el Modelo de Seguridad Basado en el Usuario (USM), que proporciona dos mecanismos de protección fundamentales:
+\begin{itemize}
+    \item \textbf{Autenticación (Auth):} Garantiza la integridad de los paquetes y previene la suplantación de identidad. Configuré los routers para validar cada solicitud mediante algoritmos de hash (como SHA-1), asegurando que los comandos que llegan al equipo provienen únicamente del servidor Nagios autorizado.
+    \item \textbf{Privacidad (Priv):} Cifra los datos durante su transmisión utilizando el Estándar de Encriptación Avanzada (AES-128). De este modo, la información técnica viaja en un formato cifrado, protegiendo los datos frente a posibles intercepciones en la red local.
+\end{itemize}
+
+\subsection{Pruebas de Seguridad y Validación de Configuraciones}
+La seguridad en entornos corporativos debe comprobarse en la práctica. Para verificar la efectividad de mi implementación de SNMPv3 y de las Listas de Control de Acceso (ACLs), llevé a cabo un ejercicio de validación técnica utilizando herramientas de auditoría de red.
+
+Empleando una distribución de \textbf{Kali Linux} conectada a la VLAN de los asesores, realicé simulaciones controladas:
+\begin{itemize}
+    \item \textbf{Prueba de Intercepción de Tráfico:} Utilizando \textit{Wireshark} en un puerto configurado para la inspección de paquetes (SPAN Port), inicié una captura de datos durante las consultas periódicas de Nagios. Los resultados evidenciaron que, gracias a la configuración de encriptación AES de SNMPv3, la información capturada era completamente ilegible, protegiendo la estructura de red de Comercial UTP S.A.S.
+    \item \textbf{Prueba de Volumen de Conexiones (DDoS):} Posteriormente, utilicé la herramienta \textit{hping3} para generar múltiples peticiones TCP dirigidas hacia la IP del servidor Nagios. Debido a las políticas de seguridad en el sistema operativo Linux (bloqueo de puertos innecesarios y configuración de firewalls como \textit{iptables}), estas peticiones no autorizadas fueron descartadas eficientemente por el sistema sin afectar su rendimiento.
+\end{itemize}
+
+\subsection{Adecuación del Hardware y Configuración de Calidad de Servicio (QoS)}
+El software de gestión requiere de una infraestructura física con la capacidad suficiente para procesar sus requerimientos. Durante el análisis inicial, evalué el consumo de recursos de cada enrutador y switch, asegurándome de que las consultas de monitoreo no generaran un impacto negativo en sus procesadores.
+
+La mejora significativa en la estabilidad de las llamadas se debió principalmente a los ajustes en la arquitectura de red. Segmentar la topología asignando el tráfico de datos a la VLAN 10 y el tráfico de voz a la VLAN 20 era necesario, pero ambos tráficos todavía convergían en el mismo router de salida hacia internet. 
+
+Para evitar que las descargas de datos generales saturaran el ancho de banda afectando la calidad de la voz, implementé políticas de \textbf{Calidad de Servicio (QoS)}. Apliqué el modelo de Servicios Diferenciados (\textit{Differentiated Services}) de la IETF. A nivel técnico, configuré los switches de acceso para que agregaran un identificador de prioridad conocido como \textbf{DSCP (Differentiated Services Code Point)} en cada paquete de red originado por los teléfonos IP.
+
+Específicamente, asigné el valor \textbf{EF (Expedited Forwarding - Valor Decimal 46)}. Este identificador es el parámetro recomendado para proteger el tráfico en tiempo real. Cuando los datos llegan al router principal y este detecta la etiqueta EF, los paquetes de voz son asignados de inmediato a una cola prioritaria conocida como \textit{Low Latency Queuing} (LLQ). Esta configuración redujo los problemas de intermitencia, asegurando una transmisión clara durante las interacciones con los clientes del Banco Panamericano.
+
+\section{Proceso de Implementación Técnica Detallado}
+Llevar a cabo estas configuraciones en un entorno operativo, sin afectar los horarios de atención al cliente, requirió una organización estructurada. Dividí la ejecución del proyecto en fases incrementales y controladas.
+
+\subsection{Fase 1: Análisis de Red y Generación de la Línea Base}
+Toda optimización debe partir de un diagnóstico preciso. Comencé elaborando un inventario técnico de la red, documentando las direcciones IP, los modelos de hardware y las versiones de sistema operativo de cada dispositivo activo.
+
+Durante este levantamiento de información, establecí la línea base de la red. Definí los Indicadores Clave de Rendimiento (KPIs) para evaluar el comportamiento del sistema: el porcentaje de uso de CPU, el ancho de banda consumido, y los niveles de latencia y pérdida de paquetes (\textit{Packet Loss}) en las conexiones de telefonía IP.
+
+\subsection{Fase 2: Instalación del Servidor Nagios Core}
+Con la estructura documentada, procedí a configurar el servidor principal. Realicé la instalación de Linux, aplicando pautas de seguridad (Hardening) como la deshabilitación de entornos gráficos y servicios que no fueran indispensables.
+
+Luego de configurar el sistema operativo, procedí a compilar el código de Nagios Core y a instalar los paquetes de Plugins oficiales. Seguidamente, configuré la integración de NDOUtils para asegurar la exportación de los datos hacia la base de datos MySQL, permitiendo un almacenamiento ordenado de los registros.
+
+\subsection{Fase 3: Configuración de Equipos y Agentes SNMPv3}
+Esta etapa consistió en adaptar los dispositivos de red para comunicarse con el servidor de monitoreo. Accediendo a los switches y routers mediante protocolos seguros (SSH), procedí a habilitar el servicio SNMP en la red. 
+
+Configuré las credenciales de cifrado AES-128 y autenticación SHA-1 para asegurar las consultas. Asimismo, apliqué restricciones explícitas de acceso (permisos de \enquote{Solo Lectura}), para garantizar que el servidor Nagios pudiera leer el estado de los equipos sin tener permisos para alterar o reescribir la configuración interna por error.
+
+\subsection{Fase 4: Configuración de Alertas y Parámetros Operativos}
+El último paso técnico en la plataforma consistió en la parametrización de las alertas. Dediqué tiempo a definir los umbrales operativos que activarían las notificaciones de Nagios, categorizando los eventos en tres niveles estandarizados: \textbf{OK}, advertencia \textbf{WARNING}, y estado crítico \textbf{CRITICAL}.
+
+Establecí métricas precisas para evaluar el desempeño:
+\begin{itemize}
+    \item \textbf{Umbral de Latencia VoIP:} Si el tiempo de respuesta en la red supera los 100 milisegundos o si la pérdida de paquetes llega al 5\%, el sistema genera un evento WARNING. Si el retraso alcanza los 150 milisegundos o la pérdida sube al 10\%, se emite una alerta CRITICAL, indicando problemas severos en la calidad de la llamada.
+    \item \textbf{Carga del Procesador (CPU):} Si un equipo de red se mantiene con un uso sostenido por encima del 80\% de su capacidad de procesamiento durante cinco minutos, se registra una advertencia WARNING. Si el uso se eleva al 95\%, se activa el estado CRITICAL, requiriendo revisión técnica inmediata.
+\end{itemize}
+
+\section{Gobernanza de Datos y Estructura del Centro de Operaciones (NOC)}
+La recolección constante de información técnica proveniente de toda la red requiere políticas de manejo de datos responsables y alineadas a los estándares de gestión corporativa. Para definir el modelo de retención de registros, utilicé como referencia las buenas prácticas del marco de trabajo \textbf{DAMA-DMBOK}.
+
+\subsection{Modelo de Privacidad y Normativas de Retención}
+Uno de los principios de diseño fue garantizar la confidencialidad de las comunicaciones, especialmente por el manejo de información de clientes del Banco Panamericano. Los sensores de Nagios fueron configurados exclusivamente para medir el estado de los canales de comunicación (volumen de datos, uso de puertos), bloqueando cualquier acceso al contenido de las interacciones, como el audio de las llamadas o la información transmitida en aplicaciones de datos.
+
+Implementé un ciclo de vida para la información almacenada en MySQL. Para los datos de medición constante y detallada (registrada cada ciertos minutos), definí una política de retención de 60 días para facilitar investigaciones técnicas recientes. Después de ese tiempo, un script automatizado elimina los datos detallados, conservando únicamente promedios mensuales que sirven para planificar futuras compras de equipos y se mantienen por hasta 2 años.
+
+\subsection{Estructuración del Equipo de Soporte (Roles y Responsabilidades)}
+De manera complementaria, definí una estructura organizativa clara dentro del equipo de Tecnologías de la Información para atender el nuevo flujo de alertas:
+\begin{itemize}
+    \item \textbf{Director de TI (CIO):} Encargado de analizar los reportes consolidados y autorizar inversiones en infraestructura, además de coordinar acuerdos con los proveedores de servicios de internet.
+    \item \textbf{Administrador de Red:} Especialista operativo responsable del mantenimiento de routers, configuración de listas de acceso y ajustes periódicos de Calidad de Servicio (QoS).
+    \item \textbf{Administrador de Monitoreo (Rol Ejecutado):} Encargado de administrar el sistema Nagios, agregar nuevos equipos a la plataforma de monitoreo y ajustar los umbrales de alerta para evitar falsos reportes.
+    \item \textbf{Analistas de Soporte (Helpdesk):} Personal de atención primaria. Son los responsables de visualizar el panel de monitoreo y gestionar las acciones inmediatas ante cualquier notificación CRITICAL.
+\end{itemize}
+
+\section{Mejora Continua, Integración y Proyección del Sistema}
+Con la plataforma de monitoreo en funcionamiento, procedí a implementar mejoras orientadas a optimizar los tiempos de respuesta del equipo de soporte y proyectar el sistema hacia un modelo preventivo.
+
+\subsection{Integración con Sistemas CRM y Acuerdos de Nivel de Servicio (SLA)}
+Para facilitar el trabajo del equipo de Soporte (Helpdesk) y evitar la necesidad de revisar manualmente el panel de alertas de manera constante, integré Nagios con las plataformas de gestión de incidentes de la empresa mediante el uso de APIs.
+
+Cuando el sistema de monitoreo detecta un evento de categoría \textbf{CRITICAL}, ejecuta un \textit{Script} en Python que genera automáticamente un ticket en sistemas de mesa de ayuda como \textbf{Zendesk}. Este ticket incluye los datos técnicos relevantes, la dirección IP del dispositivo afectado y se clasifica con un nivel de prioridad alto.
+
+Este proceso de automatización está respaldado por Acuerdos de Nivel de Servicio (SLA) alineados a las recomendaciones de \textbf{ITIL v4}. Se definió que el equipo técnico debe revisar e iniciar la gestión de cualquier incidente de alta prioridad en un tiempo máximo de \textbf{15 minutos}. Este proceso estructurado ayuda a intervenir fallos antes de que escalen y afecten de forma prolongada la experiencia del usuario final.
+
+\subsection{Proyección hacia el Análisis Predictivo de Datos}
+De cara al futuro tecnológico de la empresa, dejé la estructura de base de datos preparada para incorporar análisis de datos avanzados. 
+
+El gran volumen de información histórica recolectada a través de NDOUtils y almacenada en MySQL puede ser utilizado posteriormente para entrenar modelos de aprendizaje automático (\textit{Machine Learning}), empleando librerías como \textbf{TensorFlow}. Esto permitiría a la empresa entender las tendencias y la variación de la carga de red en diferentes épocas del año, facilitando la planificación de recursos. De esta manera, el monitoreo podría eventualmente alertar sobre posibles aumentos excesivos de tráfico semanas antes de que ocurran, aportando un alto valor estratégico para la toma de decisiones gerenciales.
+
+\subsection{Visualización Gráfica y Dashboard del NOC}
+Para presentar la información en el área de operaciones, diseñé una interfaz visual para la pantalla principal (Dashboard), usando colores oscuros para facilitar la lectura continua por parte del personal técnico. 
+
+La pantalla principal emplea un esquema de colores estandarizado internacionalmente para la atención de eventos: indicadores en verde para funcionamiento normal, amarillo para alertas preventivas y rojo para eventos críticos que requieren atención inmediata.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{C:/Users/maper/.gemini/antigravity-cli/brain/25fbeffe-5531-4fa1-90e7-bc7d4e7179fd/nagios_dashboard_mockup_1782192430377.jpg}
+\caption{Visualización del Dashboard del NOC, ilustrando estados de latencia y alertas técnicas en tiempo real.}
+\end{figure}
+
+\section{Evaluación de Riesgos y Respaldo Operativo (Norma ISO 31000)}
+La implementación de nuevas herramientas requiere también la identificación de los riesgos operativos inherentes al sistema. Para estructurar este análisis, me guié por los parámetros recomendados en la norma \textbf{ISO 31000} para la Gestión de Riesgos Corporativos.
+
+Como estrategia de prevención ante eventuales fallas en los servidores físicos del centro de datos local, propuse un modelo de respaldo en la nube. Esta planificación sugiere replicar la configuración del sistema de monitoreo hacia infraestructura virtualizada de proveedores como \textbf{Amazon Web Services (AWS)}. El objetivo de esto es garantizar que el centro de datos cuente con visibilidad de red incluso durante mantenimientos o inconvenientes físicos en la oficina.
+
+\vspace{0.5cm}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\small % Reduces font size to keep table fully within margins
+\begin{tabularx}{\textwidth}{|p{3cm}|X|p{1.8cm}|X|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Sistema Evaludado}} & \textcolor{white}{\textbf{Descripción del Riesgo Operativo}} & \textcolor{white}{\textbf{Nivel}} & \textcolor{white}{\textbf{Acciones de Mitigación y Prevención}} \\ \hline
+
+\textbf{Comunicación \newline de Monitoreo} & 
+\textbf{Intercepción de datos:} Riesgo de lectura no autorizada de configuraciones de red y puertos de gestión. & 
+\cellcolor{red!20}\textbf{ALTA.} & 
+Uso exclusivo de SNMPv3 con cifrado (AES/SHA). Verificación de la configuración mediante pruebas de seguridad controladas. \\ \hline
+
+\textbf{Servidor \newline NAGIOS} & 
+\textbf{Interrupción física:} Falla de energía prolongada o daño en el hardware local que impida la visualización del monitoreo. & 
+\cellcolor{red!20}\textbf{ALTA.} & 
+\textbf{Respaldo en la Nube:} Documentación del proceso para activar un servidor secundario (Disaster Recovery) en entornos virtuales como \textbf{AWS}. \\ \hline
+
+\textbf{Almacenamiento \newline de Base de Datos} & 
+\textbf{Saturación de disco:} Falta de espacio de almacenamiento debido al volumen de registros técnicos guardados a lo largo del tiempo. & 
+\cellcolor{yellow!20}\textbf{MEDIA.} & 
+Configuración de tareas automáticas para depurar datos antiguos. Respaldos consolidados manejados bajo políticas de retención. \\ \hline
+
+\textbf{Tráfico de Voz \newline sobre IP (VoIP)} & 
+\textbf{Calidad deficiente:} El uso de datos afecta el ancho de banda, provocando pérdida de calidad en las llamadas comerciales. & 
+\cellcolor{red!20}\textbf{ALTA.} & 
+Configuración de Calidad de Servicio (QoS) y priorización. Generación automática de tickets hacia el sistema de soporte CRM para intervención oportuna. \\ \hline
+\end{tabularx}
+\caption{Matriz de Control de Riesgos Operativos, evaluando prevención, mitigación y redundancia técnica.}
+\end{table}
+
+\section{Conclusiones}
+El proceso de diagnóstico, estabilización y modernización ejecutado en la infraestructura de Comercial UTP S.A.S evidenció diversas áreas de mejora técnica en la administración de redes. Tras la implementación del sistema de monitoreo Nagios y las configuraciones de red pertinentes, se establecen las siguientes conclusiones como resultado del trabajo realizado:
+
+\begin{itemize}[label=\textbf{--}, leftmargin=*]
+    \item \textbf{La importancia de la planeación de capacidad:} Se comprobó que incorporar nuevos dispositivos y aumentar el personal sin analizar previamente la capacidad de la red es el principal generador de problemas técnicos. Habilitar 30 puestos telefónicos requiere un enfoque técnico para asignar el tráfico, validando que el hardware no es el único factor a considerar, sino también la configuración de red y segmentación de datos.
+    
+    \item \textbf{El beneficio operativo de herramientas Open Source (Retorno de Inversión):} La selección de plataformas de gestión de código abierto (\textbf{Nagios Core} y \textbf{Linux}), en lugar de herramientas comerciales con licencias restrictivas, garantizó un impacto positivo en el Retorno de Inversión (ROI). Esto demuestra que es factible mantener una red operativa eficiente sin generar altos costos de licenciamiento (OPEX) para la organización.
+    
+    \item \textbf{La necesidad de protocolos seguros en la gestión de red:} Es importante actualizar las comunicaciones entre dispositivos de red para evitar el tránsito de información en texto claro. Configurar el protocolo \textbf{SNMPv3} con autenticación SHA y encriptación AES-128 añade la capa de seguridad requerida para proteger los recursos de la empresa cliente y mantener la privacidad de la infraestructura.
+    
+    \item \textbf{El cambio de un soporte reactivo a uno predictivo:} A través del uso de etiquetas de prioridad en la red y la integración de alertas automáticas conectadas al sistema CRM (\textbf{Zendesk}) mediante parámetros de tiempo ITIL, el Centro de Operaciones logró trabajar de forma más eficiente. La documentación técnica reunida servirá también como fundamento para futuros proyectos tecnológicos, incluyendo la aplicación de análisis de datos avanzados para planificación futura.
+\end{itemize}
+
+\addcontentsline{toc}{section}{Referencias Oficiales}
+\begin{thebibliography}{10}
+
+\bibitem{rfc3411}
+Internet Engineering Task Force (IETF). (2002). \textit{RFC 3411: An Architecture for Describing Simple Network Management Protocol (SNMP) Management Frameworks}. Obtenido de IETF Datatracker. Empleado a nivel de diseño de redes como referencia fundamental para la adopción exclusiva de SNMPv3.
+
+\bibitem{rfc1157}
+Internet Engineering Task Force (IETF). (1990). \textit{RFC 1157: A Simple Network Management Protocol (SNMP)}. Obtenido de IETF Datatracker. Citado como base histórica del protocolo, resaltando la importancia de migrar hacia versiones más actuales.
+
+\bibitem{nagios_official}
+Nagios Enterprises. (2024). \textit{Nagios Core Official Documentation and Reference Manuals}. Referencia consultada a lo largo de la actividad para el diseño de umbrales operativos y la integración con herramientas de persistencia de datos.
+
+\bibitem{iso31000}
+International Organization for Standardization (ISO). (2018). \textit{ISO 31000:2018 Risk management — Guidelines}. Marco de referencia empleado para estructurar la matriz de riesgos asociada a las operaciones de la red.
+
+\bibitem{damambok}
+DAMA International. (2017). \textit{DAMA-DMBOK: Data Management Body of Knowledge (2nd Edition)}. Guía de buenas prácticas empleada para alinear los procedimientos técnicos con metodologías de gobierno de la información.
+
+\end{thebibliography}
+
+\end{document}
